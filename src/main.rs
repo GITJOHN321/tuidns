@@ -1,3 +1,5 @@
+#![allow(special_module_name)]
+
 use std::io;
 
 use crossterm::{
@@ -9,6 +11,7 @@ use crossterm::{
 use ratatui::{backend::CrosstermBackend, Terminal};
 
 mod app;
+mod lib;
 mod infrastructure;
 mod domain;
 mod orchestrators;

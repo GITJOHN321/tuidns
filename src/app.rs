@@ -10,6 +10,7 @@ use ratatui::{
 };
 
 use crate::domain::dns_model::DnsQuery;
+use crate::lib::domain_validator::is_valid_domain;
 use crate::orchestrators::dns_orchestrator::execute_query;
 use crate::orchestrators::format_orchestrator::send_clipboard;
 use crate::ui::cursor::TextCursor;
@@ -23,6 +24,7 @@ pub enum Action {
 
 pub struct App {
     pub input: String,
+    pub message: String,
     pub cursor: TextCursor,
     pub domain: DnsQuery,
     pub history: Vec<String>,
@@ -34,6 +36,7 @@ impl App {
     pub fn new() -> Self {
         Self {
             input: String::new(),
+            message: String::new(),
             cursor: TextCursor::new(),
             domain: DnsQuery::default(),
             history: Vec::new(),
@@ -65,7 +68,7 @@ impl App {
             .block(Block::default().title("Input").borders(Borders::ALL));
         f.render_widget(input_widget, left[0]);
 
-        render_matrix_table(f, left[1], &self.domain.hosts, &self.domain.domain);
+        render_matrix_table(f, left[1], &self.domain.hosts, &self.message);
 
         render_basic_table(
             f,
@@ -153,13 +156,14 @@ impl App {
 
             KeyCode::Enter => {
                 self.info = "Cntrl + C".to_string();
-                if !self.input.is_empty() {
+                if !self.input.is_empty() && is_valid_domain(&self.input) {
+                    self.message = self.input.clone();
                     self.domain = execute_query(&self.input.trim());
                     if self.history.last() != Some(&self.input) {
                         self.history.push(self.input.clone());
                         self.history_index = None;
                     }
-                }
+                }                
                 self.input.clear();
                 self.cursor.pos = 0;
                 Ok(Action::Continue)
